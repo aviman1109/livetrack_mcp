@@ -109,6 +109,7 @@ async def trigger_analysis(
         "workspace": workspace,
         "prompt": prompt,
         "model": "haiku",
+        "tools": ["Bash"],
         "allowed_tools": "mcp__telegram__send_message,Bash",
     }
 
