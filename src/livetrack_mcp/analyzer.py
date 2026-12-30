@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import datetime, timezone
 
 import httpx
@@ -38,6 +39,9 @@ def _build_prompt(
     elapsed_min: float,
     control_url: str,
 ) -> str:
+    chat_id = os.getenv("LIVETRACK_CHAT_ID", "")
+    if not chat_id.isascii() or not chat_id.isdecimal() or int(chat_id) <= 0:
+        raise ValueError("LIVETRACK_CHAT_ID must be a positive Telegram DM ID")
     table = _format_timeseries(timeseries)
     config_json = json.dumps(race_config, ensure_ascii=False, indent=2)
     n_points = len(timeseries)
@@ -75,7 +79,7 @@ curl -sf -X POST {control_url} \\
 可調欄位：hr_max, hr_min, power_max, power_min, cadence_min, run_hr_max, run_hr_min, run_cadence_min
 
 **Step 2 — Telegram 推播**
-呼叫 mcp__telegram__send_message，chat_id=8209401698（Casper DM，不帶 topic_id）。
+呼叫 mcp__telegram__send_message，chat_id={int(chat_id)}（個人 DM，不帶 topic_id）。
 格式（純文字無符號，Siri 播報友好）：
 第一行：HH:MM 距離 (進度%) 段落
 第二行：HR 均值 | 功率均值 或 速度均值 | 踏頻均值

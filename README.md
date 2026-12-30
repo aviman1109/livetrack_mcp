@@ -110,6 +110,7 @@ This handles the Garmin 24-hour URL delay: the URL remains valid after the race,
 | `DB_PATH` | `/data/livetrack.db` | SQLite database path |
 | `CLAUDE_RUNNER_URL` | `http://localhost:38095` | claude-runner base URL |
 | `RUNNER_WORKSPACE` | `training` | Workspace for claude-runner tasks |
+| `LIVETRACK_CHAT_ID` | Required for coaching | Positive Telegram DM ID for private coaching messages |
 | `LOG_LEVEL` | `INFO` | Logging level |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OpenTelemetry collector URL (optional) |
 

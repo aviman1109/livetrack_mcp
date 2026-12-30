@@ -70,6 +70,19 @@ class TestFormatTimeseries:
 # ── _build_prompt ─────────────────────────────────────────────────────────────
 
 class TestBuildPrompt:
+    @pytest.fixture(autouse=True)
+    def dm(self, monkeypatch):
+        monkeypatch.setenv("LIVETRACK_CHAT_ID", "123456789")
+
+    @pytest.mark.parametrize("target", [None, "", "-1001234", "0", "123 invalid"])
+    def test_invalid_recipient(self, monkeypatch, target):
+        if target is None:
+            monkeypatch.delenv("LIVETRACK_CHAT_ID")
+        else:
+            monkeypatch.setenv("LIVETRACK_CHAT_ID", target)
+        with pytest.raises(ValueError, match="LIVETRACK_CHAT_ID"):
+            _build_prompt([], {}, 0, "http://localhost")
+
     def test_contains_elapsed_time(self):
         pts = [_make_point(1744531200)]
         config = {"analyze_window_min": 10}
@@ -93,7 +106,8 @@ class TestBuildPrompt:
     def test_contains_telegram_instruction(self):
         pts = [_make_point(1744531200)]
         prompt = _build_prompt(pts, {}, elapsed_min=5.0, control_url="http://x/control")
-        assert "telegram" in prompt.lower() or "mcp__telegram" in prompt
+        assert "mcp__telegram__send_message" in prompt
+        assert "chat_id=123456789" in prompt
 
     def test_window_min_from_config(self):
         pts = [_make_point(1744531200)]
